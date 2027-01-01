@@ -1,0 +1,19 @@
+{
+  "luci-app-nordvpn": {
+    "description": "NordVPN",
+    "read": {
+      "file": {
+        "/usr/bin/nordctl": [
+          "exec"
+        ]
+      }
+    },
+    "write": {
+      "file": {
+        "/usr/bin/nordctl": [
+          "exec"
+        ]
+      }
+    }
+  }
+}

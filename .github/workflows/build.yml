@@ -1,0 +1,45 @@
+name: Build NordVPN OpenWrt
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: Build nordctl aarch64
+        run: |
+          go vet ./...
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o nordctl ./cmd/nordctl
+          file nordctl
+      - name: Make ipk packages
+        run: |
+          set -e
+          make_ipk() {
+            name=$1; ver=$2; arch=$3; deps=$4; root=$5
+            mkdir -p pkg-$name/CONTROL
+            printf 'Package: %s\nVersion: %s\nArchitecture: %s\nMaintainer: Samdsr0971\nDepends: %s\nDescription: NordVPN for OpenWrt\n' "$name" "$ver" "$arch" "$deps" > pkg-$name/CONTROL/control
+            echo 2.0 > pkg-$name/debian-binary
+            tar --numeric-owner --owner=0 --group=0 -czf pkg-$name/control.tar.gz -C pkg-$name/CONTROL .
+            tar --numeric-owner --owner=0 --group=0 -czf pkg-$name/data.tar.gz -C $root .
+            (cd pkg-$name && ar r ../${name}_${ver}_${arch}.ipk debian-binary control.tar.gz data.tar.gz)
+          }
+          mkdir -p root-nord/usr/bin root-luci/www root-luci/usr
+          cp nordctl root-nord/usr/bin/nordctl
+          cp -r luci-app-nordvpn/htdocs/* root-luci/www/
+          cp -r luci-app-nordvpn/root/usr/* root-luci/usr/
+          make_ipk nordvpn 1.0.0-1 aarch64_cortex-a53 "wireguard-tools, kmod-wireguard, ip-full, ca-bundle" root-nord
+          make_ipk luci-app-nordvpn 1.0.0-1 all "nordvpn, luci-base" root-luci
+          ls -lh *.ipk
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 *.ipk --title "NordVPN OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.0 *.ipk --clobber
+          gh release edit v1.0.0 --title "NordVPN OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest

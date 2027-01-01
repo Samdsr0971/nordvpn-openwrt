@@ -34,12 +34,12 @@ jobs:
           cp nordctl root-nord/usr/bin/nordctl
           cp -r luci-app-nordvpn/htdocs/* root-luci/www/
           cp -r luci-app-nordvpn/root/usr/* root-luci/usr/
-          make_ipk nordvpn 1.0.0-1 aarch64_cortex-a53 "wireguard-tools, kmod-wireguard, ip-full, ca-bundle" root-nord
+          make_ipk nordvpn 1.0.0-1 aarch64_generic "wireguard-tools, kmod-wireguard, ip-full, ca-bundle" root-nord
           make_ipk luci-app-nordvpn 1.0.0-1 all "nordvpn, luci-base" root-luci
           ls -lh *.ipk
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.1 *.ipk --title "NordVPN OpenWrt v1.0.1" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.1 *.ipk --clobber
-          gh release edit v1.0.1 --title "NordVPN OpenWrt v1.0.1" --notes-file RELEASE_NOTES.md --latest
+          gh release create v1.0.2 *.ipk --title "NordVPN OpenWrt v1.0.2" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.2 *.ipk --clobber
+          gh release edit v1.0.2 --title "NordVPN OpenWrt v1.0.2" --notes-file RELEASE_NOTES.md --latest

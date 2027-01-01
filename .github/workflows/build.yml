@@ -28,7 +28,7 @@ jobs:
             echo 2.0 > pkg-$name/debian-binary
             tar --numeric-owner --owner=0 --group=0 -czf pkg-$name/control.tar.gz -C pkg-$name/CONTROL .
             tar --numeric-owner --owner=0 --group=0 -czf pkg-$name/data.tar.gz -C $root .
-            (cd pkg-$name && ar r ../${name}_${ver}_${arch}.ipk debian-binary control.tar.gz data.tar.gz)
+            (cd pkg-$name && tar --numeric-owner --owner=0 --group=0 -czf ../${name}_${ver}_${arch}.ipk ./debian-binary ./control.tar.gz ./data.tar.gz)
           }
           mkdir -p root-nord/usr/bin root-luci/www root-luci/usr
           cp nordctl root-nord/usr/bin/nordctl
@@ -41,5 +41,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 *.ipk --title "NordVPN OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.0 *.ipk --clobber
-          gh release edit v1.0.0 --title "NordVPN OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest
+          gh release create v1.0.1 *.ipk --title "NordVPN OpenWrt v1.0.1" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.1 *.ipk --clobber
+          gh release edit v1.0.1 --title "NordVPN OpenWrt v1.0.1" --notes-file RELEASE_NOTES.md --latest
